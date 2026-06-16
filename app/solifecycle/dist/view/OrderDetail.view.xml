@@ -1,0 +1,107 @@
+<mvc:View
+    controllerName="ust.so.solifecycle.controller.OrderDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form">
+
+    <Page
+        title="Order Detail"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+
+        <content>
+
+            <VBox class="sapUiMediumMargin">
+
+                <Title
+                    text="{detail>/salesOrder}"
+                    level="H2"/>
+
+                <Panel headerText="Sales Order Information">
+
+                    <f:SimpleForm
+                        editable="false"
+                        layout="ResponsiveGridLayout">
+
+                        <Label text="Sales Order"/>
+                        <Text text="{detail>/salesOrder}"/>
+
+                        <Label text="Item"/>
+                        <Text text="{detail>/salesOrderItem}"/>
+
+                        <Label text="Creation Date"/>
+                        <Text text="{detail>/creationDate}"/>
+
+                        <Label text="Created By"/>
+                        <Text text="{detail>/createdBy}"/>
+
+                        <Label text="Material"/>
+                        <Text text="{detail>/material}"/>
+
+                        <Label text="Quantity"/>
+                        <Text text="{detail>/quantity}"/>
+
+                        <Label text="UOM"/>
+                        <Text text="{detail>/uom}"/>
+
+                        <Label text="Price"/>
+                        <ObjectNumber
+                            number="{detail>/price}"/>
+
+                    </f:SimpleForm>
+
+                </Panel>
+
+                <Panel
+                    headerText="Delivery Information"
+                    class="sapUiMediumMarginTop">
+
+                    <f:SimpleForm
+                        editable="false"
+                        layout="ResponsiveGridLayout">
+
+                        <Label text="Delivery Number"/>
+                        <Text text="{detail>/deliveryNumber}"/>
+
+                        <Label text="Tracking Number"/>
+                        <Text text="{detail>/trackingNumber}"/>
+
+                        <Label text="Delivery Date"/>
+                        <Text text="{detail>/deliveryDate}"/>
+
+                        <Label text="Shipped Date"/>
+                        <Text text="{detail>/shippedDate}"/>
+
+                    </f:SimpleForm>
+
+                </Panel>
+
+                <Panel
+                    headerText="Status Information"
+                    class="sapUiMediumMarginTop">
+
+                    <f:SimpleForm
+                        editable="false"
+                        layout="ResponsiveGridLayout">
+
+                        <Label text="Current Status"/>
+                        <ObjectStatus
+                            text="{detail>/currentStatus}"/>
+
+                        <Label text="Next Status"/>
+                        <Text text="{detail>/nextStatus}"/>
+
+                        <Label text="SLA Days"/>
+                        <Text text="{detail>/slaDays}"/>
+
+                    </f:SimpleForm>
+
+                </Panel>
+
+            </VBox>
+
+        </content>
+
+    </Page>
+
+</mvc:View>

@@ -1,0 +1,162 @@
+{
+	"_version": "1.85.0",
+	"sap.app": {
+		"id": "ust.so.solifecycle",
+		"type": "application",
+		"i18n": {
+			"bundleUrl": "i18n/i18n.properties",
+			"supportedLocales": [
+				""
+			]
+		},
+		"applicationVersion": {
+			"version": "0.0.1"
+		},
+		"title": "{{appTitle}}",
+		"description": "{{appDescription}}",
+		"resources": "resources.json",
+		"sourceTemplate": {
+			"id": "@sap/generator-fiori:basic",
+			"version": "1.25.0",
+			"toolsId": "dc607eb9-162c-4b6a-964b-43cbc7772187"
+		},
+		"dataSources": {
+			"mainService": {
+				"uri": "/so_lifecycleservice/",
+				"type": "OData",
+				"settings": {
+					"annotations": [],
+					"odataVersion": "4.0"
+				}
+			}
+		},
+		"crossNavigation": {
+			"inbounds": {
+				"manage-display": {
+					"semanticObject": "manage",
+					"action": "display",
+					"title": "{{manage-display.flpTitle}}",
+					"signature": {
+						"parameters": {},
+						"additionalParameters": "allowed"
+					}
+				}
+			}
+		}
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"icons": {
+			"icon": "",
+			"favIcon": "",
+			"phone": "",
+			"phone@2": "",
+			"tablet": "",
+			"tablet@2": ""
+		},
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": true
+		}
+	},
+	"sap.ui5": {
+		"flexEnabled": true,
+		"dependencies": {
+			"minUI5Version": "1.148.1",
+			"libs": {
+				"sap.m": {},
+				"sap.ui.core": {},
+				"sap.f": {},
+				"sap.ui.layout": {},
+				"sap.viz": {}
+			}
+		},
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
+		"models": {
+			"i18n": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "ust.so.solifecycle.i18n.i18n",
+					"supportedLocales": [
+						""
+					]
+				}
+			},
+			"": {
+				"dataSource": "mainService",
+				"preload": true,
+				"settings": {
+					"operationMode": "Server",
+					"autoExpandSelect": true,
+					"earlyRequests": true
+				}
+			}
+		},
+		"resources": {
+			"css": [
+				{
+					"uri": "css/style.css"
+				}
+			]
+		},
+		"routing": {
+			"config": {
+				"routerClass": "sap.m.routing.Router",
+				"controlAggregation": "pages",
+				"controlId": "app",
+				"transition": "slide",
+				"type": "View",
+				"viewType": "XML",
+				"path": "ust.so.solifecycle.view",
+				"viewPath": "ust.so.solifecycle.view",
+				"async": true
+			},
+			"routes": [
+				{
+					"name": "dashboard",
+					"pattern": "",
+					"target": "dashboard"
+				},
+				{
+					"name": "orderList",
+					"pattern": "orders/{filterType}/{filterValue}",
+					"target": "orderList"
+				},
+				{
+					"name": "orderDetail",
+					"pattern": "detail/{salesOrder}",
+					"target": "orderDetail"
+				}
+			],
+			"targets": {
+				"dashboard": {
+					"id": "dashboard",
+					"name": "Dashboard"
+				},
+				"orderList": {
+					"id": "orderList",
+					"name": "OrderList"
+				},
+				"orderDetail": {
+					"id": "orderDetail",
+					"name": "OrderDetail"
+				}
+			}
+		},
+		"rootView": {
+			"viewName": "ust.so.solifecycle.view.App",
+			"type": "XML",
+			"id": "App",
+			"async": true
+		},
+		"flexBundle": false
+	},
+	"sap.cloud": {
+		"public": true,
+		"service": "approuter"
+	}
+}

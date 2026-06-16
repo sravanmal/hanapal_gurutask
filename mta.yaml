@@ -1,0 +1,151 @@
+_schema-version: 3.3.0
+ID: SOdashboard
+description: A simple CAP project.
+version: 1.0.0
+modules:
+  - name: SOdashboard-srv
+    type: nodejs
+    path: gen/srv
+    requires:
+      - name: SOdashboard-db
+      - name: uaa_SOdashboard
+      - name: SOdashboard-connectivity
+      - name: SOdashboard-destination-service
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+    build-parameters:
+      builder: npm-ci
+  - name: SOdashboard-db-deployer
+    type: hdb
+    path: gen/db
+    requires:
+      - name: SOdashboard-db
+    parameters:
+      buildpack: nodejs_buildpack
+  - name: SOdashboard-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: SOdashboard-destination-service
+        parameters:
+          content-target: true
+      - name: SOdashboard_html_repo_host
+        parameters:
+          service-key:
+            name: SOdashboard_html_repo_host-key
+      - name: uaa_SOdashboard
+        parameters:
+          service-key:
+            name: uaa_SOdashboard-key
+    parameters:
+      content:
+        instance:
+          destinations:
+            - Name: approuter_SOdashboard_html_repo_host
+              ServiceInstanceName: SOdashboard-html5-app-host-service
+              ServiceKeyName: SOdashboard_html_repo_host-key
+              sap.cloud.service: approuter
+            - Authentication: OAuth2UserTokenExchange
+              Name: approuter_uaa_SOdashboard
+              ServiceInstanceName: SOdashboard-xsuaa-service
+              ServiceKeyName: uaa_SOdashboard-key
+              sap.cloud.service: approuter
+          existing_destinations_policy: ignore
+    build-parameters:
+      no-source: true
+  - name: SOdashboard-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: SOdashboard_html_repo_host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - artifacts:
+            - ustsosolifecycle.zip
+          name: ustsosolifecycle
+          target-path: resources/
+  - name: ustsosolifecycle
+    type: html5
+    path: app/solifecycle
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms:
+        []
+resources:
+  - name: SOdashboard-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: SOdashboard-destination-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            destinations:
+              - Authentication: NoAuthentication
+                Name: ui5
+                ProxyType: Internet
+                Type: HTTP
+                URL: https://ui5.sap.com
+              - Authentication: NoAuthentication
+                HTML5.DynamicDestination: true
+                HTML5.ForwardAuthToken: true
+                Name: srv-api
+                ProxyType: Internet
+                Type: HTTP
+                URL: ~{srv-api/srv-url}
+            existing_destinations_policy: update
+        version: 1.0.0
+      service: destination
+      service-name: SOdashboard-destination-service
+      service-plan: lite
+    requires:
+      - name: srv-api
+  - name: SOdashboard_html_repo_host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-name: SOdashboard-html5-app-host-service
+      service-plan: app-host
+  - name: uaa_SOdashboard
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        oauth2-configuration:
+          credential-types:
+            - binding-secret
+            - x509
+        tenant-mode: dedicated
+        xsappname: SOdashboard-${org}-${space}
+      path: ./xs-security.json
+      service: xsuaa
+      service-name: SOdashboard-xsuaa-service
+      service-plan: application
+  - name: SOdashboard-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production

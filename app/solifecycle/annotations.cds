@@ -1,0 +1,1 @@
+using so_lifecycleservice as service from '../../srv/service';

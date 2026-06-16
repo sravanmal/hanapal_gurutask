@@ -1,0 +1,330 @@
+<mvc:View
+    controllerName="ust.so.solifecycle.controller.Dashboard"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:viz="sap.viz.ui5.controls"
+    xmlns:viz.data="sap.viz.ui5.data"
+    xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+    xmlns:l="sap.ui.layout">
+
+    <Page title="O2C Command Center" showNavButton="true"
+    navButtonPress=".onNavBack">
+
+    <content>
+
+        <VBox class="sapUiMediumMargin">
+
+            <!-- KPI Tiles -->
+
+            <HBox
+                wrap="Wrap"
+                justifyContent="SpaceAround"
+                class="sapUiMediumMarginBottom">
+
+                <GenericTile header="Total Orders" press=".onTotalOrdersPress">
+                    <tileContent>
+                        <TileContent>
+                            <content>
+                                <NumericContent
+                                    value="{dashboard>/totalOrders}" />
+                            </content>
+                        </TileContent>
+                    </tileContent>
+                </GenericTile>
+
+                <GenericTile header="Revenue">
+                    <tileContent>
+                        <TileContent>
+                            <content>
+                                <NumericContent
+                                    value="{dashboard>/revenue}" />
+                            </content>
+                        </TileContent>
+                    </tileContent>
+                </GenericTile>
+
+                <GenericTile header="Avg SLA Days">
+                    <tileContent>
+                        <TileContent>
+                            <content>
+                                <NumericContent
+                                    value="{dashboard>/avgSla}" />
+                            </content>
+                        </TileContent>
+                    </tileContent>
+                </GenericTile>
+
+                <GenericTile header="Completed %">
+                    <tileContent>
+                        <TileContent>
+                            <content>
+                                <NumericContent
+                                    value="{dashboard>/completedPct}" />
+                            </content>
+                        </TileContent>
+                    </tileContent>
+                </GenericTile>
+
+            </HBox>
+
+            <!-- Charts Row -->
+
+            <l:Grid
+            defaultSpan="L6 M6 S12"
+            width="100%">
+
+                <!-- Status Chart -->
+
+                <Panel
+                    width="100%"
+                    headerText="Orders By Status">
+
+                    <content>
+
+                        <viz:VizFrame
+                            id="statusDonutChart"
+                            vizType="donut"
+                            width="100%"
+                            height="350px">
+
+                            <viz:dataset>
+
+                                <viz.data:FlattenedDataset
+                                    data="{status>/statusData}">
+
+                                    <viz.data:dimensions>
+
+                                        <viz.data:DimensionDefinition
+                                            name="Status"
+                                            value="{status>Status}" />
+
+                                    </viz.data:dimensions>
+
+                                    <viz.data:measures>
+
+                                        <viz.data:MeasureDefinition
+                                            name="Orders"
+                                            value="{status>Count}" />
+
+                                    </viz.data:measures>
+
+                                </viz.data:FlattenedDataset>
+
+                            </viz:dataset>
+
+                            <viz:feeds>
+
+                                <viz.feeds:FeedItem
+                                    uid="size"
+                                    type="Measure"
+                                    values="Orders" />
+
+                                <viz.feeds:FeedItem
+                                    uid="color"
+                                    type="Dimension"
+                                    values="Status" />
+
+                            </viz:feeds>
+
+                        </viz:VizFrame>
+
+                    </content>
+
+                </Panel>
+
+                <!-- SLA Chart -->
+
+                <Panel
+                    width="100%"
+                    headerText="SLA Compliance">
+
+                    <content>
+
+                        <viz:VizFrame
+                            id="slaChart"
+                            vizType="donut"
+                            width="100%"
+                            height="350px">
+
+                            <viz:dataset>
+
+                                <viz.data:FlattenedDataset
+                                    data="{sla>/items}">
+
+                                    <viz.data:dimensions>
+
+                                        <viz.data:DimensionDefinition
+                                            name="Category"
+                                            value="{sla>Category}" />
+
+                                    </viz.data:dimensions>
+
+                                    <viz.data:measures>
+
+                                        <viz.data:MeasureDefinition
+                                            name="Orders"
+                                            value="{sla>Count}" />
+
+                                    </viz.data:measures>
+
+                                </viz.data:FlattenedDataset>
+
+                            </viz:dataset>
+
+                            <viz:feeds>
+
+                                <viz.feeds:FeedItem
+                                    uid="size"
+                                    type="Measure"
+                                    values="Orders" />
+
+                                <viz.feeds:FeedItem
+                                    uid="color"
+                                    type="Dimension"
+                                    values="Category" />
+
+                            </viz:feeds>
+
+                        </viz:VizFrame>
+
+                    </content>
+
+                </Panel>
+
+            <!-- Revenue Trend Chart -->
+
+                <Panel
+                    width="100%"
+                    headerText="Revenue Trend"
+                    class="sapUiMediumMarginTop">
+
+                    <layoutData>
+                    <l:GridData span="L12 M12 S12"/>
+                    </layoutData>
+
+                    <content>
+
+                        <viz:VizFrame
+                            id="revenueChart"
+                            vizType="line"
+                            width="100%"
+                            height="450px">
+
+                            <viz:dataset>
+
+                                <viz.data:FlattenedDataset
+                                    data="{revenue>/revenueData}">
+
+                                    <viz.data:dimensions>
+
+                                        <viz.data:DimensionDefinition
+                                            name="Month"
+                                            value="{revenue>Month}" />
+
+                                    </viz.data:dimensions>
+
+                                    <viz.data:measures>
+
+                                        <viz.data:MeasureDefinition
+                                            name="Revenue"
+                                            value="{revenue>Revenue}" />
+
+                                    </viz.data:measures>
+
+                                </viz.data:FlattenedDataset>
+
+                            </viz:dataset>
+
+                            <viz:feeds>
+
+                                <viz.feeds:FeedItem
+                                    uid="valueAxis"
+                                    type="Measure"
+                                    values="Revenue" />
+
+                                <viz.feeds:FeedItem
+                                    uid="categoryAxis"
+                                    type="Dimension"
+                                    values="Month" />
+
+                            </viz:feeds>
+
+                        </viz:VizFrame>
+
+                    </content>
+
+                </Panel>
+
+            <!-- Top 10 Materials Chart -->
+
+                <Panel
+                    width="100%"
+                    headerText="Top 10 Materials"
+                    class="sapUiMediumMarginTop">
+
+                     <layoutData>
+                    <l:GridData span="L12 M12 S12"/>
+                    </layoutData>
+
+                    <content>
+
+                        <viz:VizFrame
+                            id="materialChart"
+                            vizType="bar"
+                            width="100%"
+                            height="500px">
+
+                            <viz:dataset>
+
+                                <viz.data:FlattenedDataset
+                                    data="{materials>/materialData}">
+
+                                    <viz.data:dimensions>
+
+                                        <viz.data:DimensionDefinition
+                                            name="Material"
+                                            value="{materials>Material}" />
+
+                                    </viz.data:dimensions>
+
+                                    <viz.data:measures>
+
+                                        <viz.data:MeasureDefinition
+                                            name="Quantity"
+                                            value="{materials>Quantity}" />
+
+                                    </viz.data:measures>
+
+                                </viz.data:FlattenedDataset>
+
+                            </viz:dataset>
+
+                            <viz:feeds>
+
+                                <viz.feeds:FeedItem
+                                    uid="valueAxis"
+                                    type="Measure"
+                                    values="Quantity" />
+
+                                <viz.feeds:FeedItem
+                                    uid="categoryAxis"
+                                    type="Dimension"
+                                    values="Material" />
+
+                            </viz:feeds>
+
+                        </viz:VizFrame>
+
+                    </content>
+
+                </Panel>
+
+          </l:Grid>
+
+        </VBox>
+
+    </content>
+
+</Page>
+
+</mvc:View>
